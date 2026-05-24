@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { motion } from 'motion/react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Grid, Image } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CTASection from '../components/CTASection';
+import ImageCarousel from '../components/ImageCarousel';
 
 interface ServiceDetailProps {
   title: string;
@@ -16,7 +17,8 @@ interface ServiceDetailProps {
 }
 
 export default function ServiceDetail({ title, subtitle, description, included, forWho, whyUs, gallery }: ServiceDetailProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [layoutMode, setLayoutMode] = useState<'carousel' | 'grid'>('carousel');
 
   return (
     <div className="pt-20">
@@ -85,27 +87,58 @@ export default function ServiceDetail({ title, subtitle, description, included, 
 
               {gallery && gallery.length > 0 && (
                 <div className="space-y-8 pt-8 border-t border-slate-100">
-                  <h2 className="text-3xl font-bold text-brand-dark">{t('service_gallery')}</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    {gallery.map((img, idx) => (
-                      <motion.div
-                        key={idx}
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: idx * 0.1 }}
-                        className="aspect-[4/3] rounded-2xl overflow-hidden shadow-lg group cursor-pointer relative"
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <h2 className="text-3xl font-bold text-brand-dark">{t('service_gallery')}</h2>
+                    <div className="flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                      <button
+                        onClick={() => setLayoutMode('carousel')}
+                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                          layoutMode === 'carousel'
+                            ? 'bg-white text-brand-dark shadow-sm'
+                            : 'text-slate-600 hover:text-brand-dark'
+                        }`}
                       >
-                        <img 
-                          src={img} 
-                          alt={`${title} gallery ${idx + 1}`}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                          referrerPolicy="no-referrer"
-                        />
-                        <div className="absolute inset-0 bg-brand-dark/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      </motion.div>
-                    ))}
+                        <Image size={16} />
+                        <span>{language === 'es' ? 'Carrusel' : 'Carousel'}</span>
+                      </button>
+                      <button
+                        onClick={() => setLayoutMode('grid')}
+                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
+                          layoutMode === 'grid'
+                            ? 'bg-white text-brand-dark shadow-sm'
+                            : 'text-slate-600 hover:text-brand-dark'
+                        }`}
+                      >
+                        <Grid size={16} />
+                        <span>{language === 'es' ? 'Cuadrícula' : 'Grid'}</span>
+                      </button>
+                    </div>
                   </div>
+
+                  {layoutMode === 'carousel' ? (
+                    <ImageCarousel images={gallery} altPrefix={title} />
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      {gallery.map((img, idx) => (
+                        <motion.div
+                          key={idx}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: idx * 0.1 }}
+                          className="aspect-[4/3] rounded-2xl overflow-hidden shadow-lg group cursor-pointer relative"
+                        >
+                          <img 
+                            src={img} 
+                            alt={`${title} gallery ${idx + 1}`}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                            referrerPolicy="no-referrer"
+                          />
+                          <div className="absolute inset-0 bg-brand-dark/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                        </motion.div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

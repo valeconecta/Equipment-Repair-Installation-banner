@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Droplets, ShieldCheck, Clock, Users, ChevronRight } from 'lucide-react';
 import EstimateForm from '../components/EstimateForm';
@@ -8,6 +8,21 @@ import CTASection from '../components/CTASection';
 
 export default function Home() {
   const { t } = useLanguage();
+
+  const bannerImages = [
+    "https://lh3.googleusercontent.com/d/1oD9PTgqyhfLojKCSVu_tAKcq_j_6MLRb",
+    "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&q=80&w=2000",
+    "https://images.unsplash.com/photo-1562133567-b6a0a9c7e6eb?auto=format&fit=crop&q=80&w=2000",
+    "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=2000"
+  ];
+  const [bgIndex, setBgIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setBgIndex((prev) => (prev === bannerImages.length - 1 ? 0 : prev + 1));
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
 
   const services = [
     { title: t('service_equipment_title'), icon: <Clock />, priority: true, path: '/' },
@@ -21,13 +36,20 @@ export default function Home() {
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img 
-            src="https://lh3.googleusercontent.com/d/1oD9PTgqyhfLojKCSVu_tAKcq_j_6MLRb" 
-            className="w-full h-full object-cover"
-            alt="Luxury Pool"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/90 to-brand-dark/40"></div>
+          <AnimatePresence mode="wait">
+            <motion.img 
+              key={bgIndex}
+              src={bannerImages[bgIndex]} 
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.2, ease: 'easeInOut' }}
+              className="absolute inset-0 w-full h-full object-cover"
+              alt="Luxury Pool Background"
+              referrerPolicy="no-referrer"
+            />
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/95 via-brand-dark/85 to-brand-dark/45 min-h-screen z-10 pointer-events-none"></div>
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
